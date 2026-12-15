@@ -15,6 +15,8 @@ const releasePackages = [
   "antelope",
   "signing-request",
   "session",
+  "connect",
+  "connect-relay",
   "evm",
   "solana",
   "vexanium",

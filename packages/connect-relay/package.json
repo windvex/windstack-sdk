@@ -1,0 +1,62 @@
+{
+  "name": "@windstack/connect-relay",
+  "version": "2.5.0",
+  "description": "Self-hostable relay for WindStack Connect: blind message routing, offline mailbox, and browser-origin attestation.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "package.json"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "@windstack/connect": "2.5.0",
+    "ws": "^8.23.2"
+  },
+  "sideEffects": false,
+  "keywords": [
+    "windstack",
+    "connect",
+    "relay",
+    "websocket",
+    "wallet",
+    "typescript"
+  ],
+  "license": "MIT",
+  "author": "Gilang Ramadan",
+  "homepage": "https://github.com/windvex/windstack-sdk/tree/main/packages/connect-relay#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/windvex/windstack-sdk.git",
+    "directory": "packages/connect-relay"
+  },
+  "bugs": {
+    "url": "https://github.com/windvex/windstack-sdk/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "bin": {
+    "windstack-connect-relay": "./dist/cli.js"
+  },
+  "devDependencies": {
+    "@types/ws": "^8.18.2"
+  }
+}

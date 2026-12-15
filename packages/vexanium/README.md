@@ -123,6 +123,22 @@ const disconnected = createVexaniumDisconnectEvent({
 });
 ```
 
+## Wallet on another device
+
+`connectVexaniumWallet()` covers every case behind one call. It uses an in-page wallet when one is present, restores a saved connection, and otherwise shows a QR code that any WindStack Connect wallet can scan.
+
+```ts
+import { connectVexaniumWallet, createVexaniumClient } from "@windstack/vexanium";
+
+const provider = await connectVexaniumWallet({
+  metadata: { name: "My App", url: location.origin, icon: `${location.origin}/icon.png` },
+});
+const vex = await createVexaniumClient({ provider });
+const account = await vex.connectOne();
+```
+
+On later visits, `restoreVexaniumConnect()` reconnects without any UI. The connection is end-to-end encrypted, and the default relay is `VEXANIUM_CONNECT_RELAY`. Pass `relayUrl` to use your own `@windstack/connect-relay`.
+
 ## Transactions
 
 Structured action data is ABI-encoded automatically. When `authorization` is omitted, transaction actions use the connected wallet permission.

@@ -7,11 +7,26 @@
   },
   "include": ["src/**/*.ts"],
   "references": [
-    { "path": "../antelope" },
-    { "path": "../abi" },
-    { "path": "../core" },
-    { "path": "../crypto" },
-    { "path": "../evm" },
-    { "path": "../signing-request" }
+    {
+      "path": "../antelope"
+    },
+    {
+      "path": "../abi"
+    },
+    {
+      "path": "../core"
+    },
+    {
+      "path": "../crypto"
+    },
+    {
+      "path": "../evm"
+    },
+    {
+      "path": "../signing-request"
+    },
+    {
+      "path": "../connect"
+    }
   ]
 }
