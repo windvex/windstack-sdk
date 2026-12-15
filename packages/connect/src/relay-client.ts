@@ -129,7 +129,10 @@ export class RelayConnection {
     const socket = this.socket;
     this.socket = null;
     if (socket) {
-      socket.onopen = socket.onclose = socket.onerror = socket.onmessage = null;
+      socket.onopen = socket.onmessage = null;
+      // Keep no-op handlers: closing a socket that is still connecting reports an
+      // error afterwards, and Node's ws throws an unhandled one.
+      socket.onerror = socket.onclose = () => undefined;
       try {
         socket.close(1000, "closed");
       } catch {
