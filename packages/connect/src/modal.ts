@@ -59,34 +59,56 @@ function safeLink(value: string) {
   return /[\s<>"'`]/u.test(value) ? undefined : value;
 }
 
-/** Rounded-module QR as SVG. Dark on light always: scanners need the contrast. */
+/** Corner radius of a module run, in modules. Runs stay joined so scanners see solid timing patterns. */
+const MODULE_RADIUS = 0.25;
+
+function roundedRun(x: number, y: number, width: number) {
+  const r = MODULE_RADIUS;
+  const inner = width - 2 * r;
+  const side = 1 - 2 * r;
+  return `M${x + r} ${y}h${inner}a${r} ${r} 0 0 1 ${r} ${r}v${side}a${r} ${r} 0 0 1 ${-r} ${r}h${-inner}a${r} ${r} 0 0 1 ${-r} ${-r}v${-side}a${r} ${r} 0 0 1 ${r} ${-r}z`;
+}
+
+/**
+ * QR code as SVG: horizontal runs of modules drawn as joined, softly rounded
+ * bars, with styled finder eyes. Always dark on white: scanners need the
+ * contrast. Error correction M keeps the code sparse; the logo covers well
+ * under its 15% recovery budget.
+ */
 function renderQr(text: string, withLogo: boolean): SVGSVGElement {
-  const qr = encode(text, { ecc: withLogo ? "Q" : "M", border: 0 });
+  const qr = encode(text, { ecc: "M", border: 0 });
   const size = qr.size;
   const svg = document.createElementNS(SVG_NS, "svg");
   svg.setAttribute("viewBox", `0 0 ${size} ${size}`);
   svg.setAttribute("shape-rendering", "geometricPrecision");
   svg.setAttribute("aria-hidden", "true");
-  const logoSpan = withLogo ? Math.max(5, Math.round(size * 0.22) | 1) : 0;
+  const logoSpan = withLogo ? Math.max(5, Math.round(size * 0.2) | 1) : 0;
   const logoStart = (size - logoSpan) / 2;
   const inLogo = (x: number, y: number) =>
     withLogo &&
-    x >= logoStart - 0.5 &&
-    x < logoStart + logoSpan + 0.5 &&
-    y >= logoStart - 0.5 &&
-    y < logoStart + logoSpan + 0.5;
+    x >= logoStart &&
+    x < logoStart + logoSpan &&
+    y >= logoStart &&
+    y < logoStart + logoSpan;
   const isFinder = (x: number, y: number) =>
     (x < 7 && y < 7) || (x >= size - 7 && y < 7) || (x < 7 && y >= size - 7);
+  const dark = (x: number, y: number) => qr.data[y][x] && !isFinder(x, y) && !inLogo(x, y);
 
-  let dots = "";
+  let runs = "";
   for (let y = 0; y < size; y += 1) {
-    for (let x = 0; x < size; x += 1) {
-      if (!qr.data[y][x] || isFinder(x, y) || inLogo(x, y)) continue;
-      dots += `M${x + 0.5} ${y + 0.08}a0.42 0.42 0 1 1 0 0.84a0.42 0.42 0 1 1 0-0.84z`;
+    let x = 0;
+    while (x < size) {
+      if (!dark(x, y)) {
+        x += 1;
+        continue;
+      }
+      const start = x;
+      while (x < size && dark(x, y)) x += 1;
+      runs += roundedRun(start, y, x - start);
     }
   }
   const path = document.createElementNS(SVG_NS, "path");
-  path.setAttribute("d", dots);
+  path.setAttribute("d", runs);
   path.setAttribute("fill", "#0b1020");
   svg.append(path);
 
@@ -131,15 +153,15 @@ h2{font-size:17px;font-weight:650;letter-spacing:-.01em}
 .qr{position:relative;margin:16px auto 0;width:100%;aspect-ratio:1;max-width:300px;padding:16px;border-radius:22px;background:#fff;box-shadow:0 0 0 1px rgba(15,23,42,.06),0 12px 32px -16px rgba(8,12,24,.25)}
 .qr svg{display:block;width:100%;height:100%;transition:filter .25s,opacity .25s}
 .qr.dim svg{filter:blur(4px);opacity:.35}
-.logo{position:absolute;left:50%;top:50%;width:19%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:24%;background:#fff;padding:5%;box-shadow:0 2px 10px rgba(8,12,24,.12)}
+.logo{position:absolute;left:50%;top:50%;width:17%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:24%;background:#fff;padding:5%;box-shadow:0 2px 10px rgba(8,12,24,.12)}
 .logo img{display:block;width:100%;height:100%;object-fit:contain;border-radius:18%}
 .state{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:24px;color:#0b1020;font-size:14px;font-weight:600}
 .qr.dim .state{display:grid}
 .status{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;font-size:13px;font-weight:550}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--wsc-accent);box-shadow:0 0 0 0 var(--wsc-accent);animation:pulse 1.6s infinite}
-.status.ok .dot{background:#12b76a;animation:none}
-.status.err .dot{background:#f04438;animation:none}
-.status.wait .dot{background:#f79009}
+.dot{width:8px;height:8px;border-radius:50%;color:var(--wsc-accent);background:currentColor;box-shadow:0 0 0 0 currentColor;animation:pulse 1.6s infinite}
+.status.ok .dot{color:#12b76a;animation:none}
+.status.err .dot{color:#f04438;animation:none}
+.status.wait .dot{color:#f79009}
 .timer{margin-top:4px;text-align:center;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .wallets{display:grid;gap:8px;margin-top:16px}
 .wallet{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border:0;border-radius:16px;background:var(--soft);color:var(--fg);font-size:14px;font-weight:600;text-decoration:none;cursor:pointer;transition:transform .12s,background .15s}
@@ -153,6 +175,7 @@ h2{font-size:17px;font-weight:650;letter-spacing:-.01em}
 .btn.primary{background:var(--wsc-accent);color:#fff}
 .btn.ghost{background:var(--soft);color:var(--fg)}
 .foot{margin-top:14px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:11px;color:var(--muted)}
+.card:focus{outline:none}
 button:focus-visible,a:focus-visible{outline:2px solid var(--wsc-accent);outline-offset:2px}
 @keyframes fade{from{opacity:0}}
 @keyframes rise{from{opacity:0;transform:translateY(10px) scale(.98)}}
@@ -248,7 +271,9 @@ export function openConnectModal(options: ConnectModalOptions): ConnectModal {
   backdrop.append(card);
   root.append(style, backdrop);
   (options.container ?? document.body).append(host);
-  closeButton.focus();
+  // Focus the dialog itself: screen readers announce it, and no focus ring shows until the user tabs.
+  card.tabIndex = -1;
+  card.focus({ preventScroll: true });
 
   let finished = false;
   const setStatus = (kind: "" | "ok" | "err" | "wait", text: string) => {
