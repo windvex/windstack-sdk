@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { mkdtemp, rm } from "node:fs/promises";
+import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -20,6 +21,7 @@ import { createConnectVexaniumProvider, isVexaniumProviderError } from "@windsta
 import WebSocket from "ws";
 
 import { SecureChannel } from "../packages/connect/dist/channel.js";
+import { RelayConnection } from "../packages/connect/dist/relay-client.js";
 import {
   deriveConnectSessionKeys,
   generateConnectKeyPair,
@@ -433,5 +435,30 @@ test("a connected wallet works as a VexaniumProvider with standard error codes",
     wallet.close();
   } finally {
     await relay.close();
+  }
+});
+
+test("closing while the socket is still connecting never throws", async () => {
+  // A server that accepts TCP but never answers the WebSocket handshake.
+  const sockets = new Set();
+  const server = createServer((socket) => sockets.add(socket));
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const uncaught = [];
+  const onUncaught = (error) => uncaught.push(error);
+  process.on("uncaughtException", onUncaught);
+  try {
+    const relay = new RelayConnection(`ws://127.0.0.1:${server.address().port}`, {
+      webSocket: socketFactory(),
+    });
+    relay.join("ab".repeat(32), "dapp");
+    await wait(50);
+    relay.close();
+    await wait(300);
+    assert.equal(relay.currentStatus, "closed");
+    assert.deepEqual(uncaught, []);
+  } finally {
+    process.off("uncaughtException", onUncaught);
+    for (const socket of sockets) socket.destroy();
+    await new Promise((resolve) => server.close(resolve));
   }
 });
