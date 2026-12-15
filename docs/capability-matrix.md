@@ -6,7 +6,9 @@ WindStack provides a high-level Vexanium client together with independently inst
 
 | Package | Supported capabilities |
 | --- | --- |
-| `@windstack/vexanium` | Vexanium client, wallet connection, structured and multi-action transactions, resource requirements and VEX funding quotes, VSR, account and contract access, explorer routes, bridge utilities, and VEX EVM metadata/action decoding |
+| `@windstack/vexanium` | Vexanium client, wallet connection (injected or QR via WindStack Connect), structured and multi-action transactions, resource requirements and VEX funding quotes, VSR, account and contract access, explorer routes, bridge utilities, and VEX EVM metadata/action decoding |
+| `@windstack/connect` | Encrypted app-to-wallet pairing over a relay, QR connect modal, session restore, request expiry, deduplication, and origin verification |
+| `@windstack/connect-relay` | Self-hostable relay with acknowledged mailboxes, origin binding, rate limits, persistence, and a wallet directory |
 | `@windstack/wallet-plugin-wisp` | Wisp Wallet discovery, account authorization, Vexanium transaction signing, and session integration |
 | `@windstack/session` | Wallet plugins, login, restore, persistence, logout, and transaction orchestration |
 | `@windstack/antelope` | TAPOS, transaction preparation, canonical serialization/deserialization, digest and ID calculation, signers, required keys, broadcast, and keosd |

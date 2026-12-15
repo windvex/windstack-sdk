@@ -1,6 +1,6 @@
 {
   "name": "@windstack/signing-request",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "description": "Chain-neutral Antelope signing-request creation, parsing, resolution, inspection, signatures, callbacks, and compression.",
   "type": "module",
   "main": "./dist/index.js",
@@ -23,10 +23,10 @@
     "prepack": "npm run build"
   },
   "dependencies": {
-    "@windstack/abi": "2.4.0",
-    "@windstack/antelope": "2.4.0",
-    "@windstack/crypto": "2.4.0",
-    "@windstack/rpc": "2.4.0",
+    "@windstack/abi": "2.5.0",
+    "@windstack/antelope": "2.5.0",
+    "@windstack/crypto": "2.5.0",
+    "@windstack/rpc": "2.5.0",
     "pako": "^2.2.0"
   },
   "devDependencies": {

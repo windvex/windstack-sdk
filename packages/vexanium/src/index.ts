@@ -200,3 +200,11 @@ export {
 export type { VexEvmAddressClassification, VexEvmBridgeTransfer } from "./bridge.js";
 export { decodeVexEvmContractAction } from "./evm-action.js";
 export type { VexEvmContractAction, VexEvmTransactionEvent } from "./evm-action.js";
+export {
+  type ConnectVexaniumWalletOptions,
+  connectVexaniumWallet,
+  createConnectVexaniumProvider,
+  restoreVexaniumConnect,
+  VEXANIUM_CONNECT_RELAY,
+  type VexaniumConnectProvider,
+} from "./connect.js";

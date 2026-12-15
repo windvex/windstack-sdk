@@ -13,6 +13,8 @@ const genericPackages = [
   "account",
   "antelope",
   "session",
+  "connect",
+  "connect-relay",
   "evm",
   "solana",
 ];

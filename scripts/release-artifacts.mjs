@@ -24,6 +24,8 @@ export const packageDirectories = [
   "antelope",
   "signing-request",
   "session",
+  "connect",
+  "connect-relay",
   "evm",
   "solana",
   "vexanium",

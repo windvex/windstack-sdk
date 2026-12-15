@@ -4,6 +4,13 @@
 
 Release history for the WindStack package set.
 
+### 2.5.0 — 2026-12-15
+
+- Added `@windstack/connect`: end-to-end encrypted pairing between an app and a wallet on another device, with per-direction keys, authenticated sequence numbers, request expiry, request deduplication, cancellation, relay-attested app origin, and session restore after reloads.
+- Added a framework-free QR connect modal (`@windstack/connect/modal`) with light/dark themes, live status, a countdown, and wallet shortcuts from the relay directory.
+- Added `@windstack/connect-relay`, a self-hostable relay with acknowledged offline mailboxes, persistence across restarts, origin binding, rate limits, and a wallet directory.
+- Added `connectVexaniumWallet()`, which uses an in-page wallet when present, restores a saved connection, or shows the QR modal, and returns a standard `VexaniumProvider`.
+
 ### 2.4.0 — 2026-09-27
 
 - Added framework-neutral Wisp connector APIs for injected, embedded, and Telegram wallet sessions.
