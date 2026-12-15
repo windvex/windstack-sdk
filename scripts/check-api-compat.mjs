@@ -5,6 +5,7 @@
  * SPDX-License-Identifier: MIT
  */
 import { spawnSync } from "node:child_process";
+import { existsSync } from "node:fs";
 import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -41,11 +42,22 @@ function resolveApiBaseline() {
   throw new Error("Unable to resolve the previous WindStack release tag");
 }
 
+/** Packages present in a checkout. A package added after the baseline has no previous API. */
+function presentPackageDirectories(repositoryRoot) {
+  return packageDirectories.filter((directory) =>
+    existsSync(path.join(repositoryRoot, "packages", directory, "package.json")),
+  );
+}
+
 function runBuild(repositoryRoot) {
   const tscPath = path.join(root, "node_modules", "typescript", "bin", "tsc");
   const result = spawnSync(
     process.execPath,
-    [tscPath, "-b", ...packageDirectories.map((directory) => `packages/${directory}`)],
+    [
+      tscPath,
+      "-b",
+      ...presentPackageDirectories(repositoryRoot).map((directory) => `packages/${directory}`),
+    ],
     {
       cwd: repositoryRoot,
       encoding: "utf8",
@@ -150,7 +162,7 @@ async function collectDeclarationClosure(entryPath, packageRoot) {
 async function snapshotRepository(repositoryRoot) {
   const snapshot = {};
 
-  for (const directory of packageDirectories) {
+  for (const directory of presentPackageDirectories(repositoryRoot)) {
     const packageRoot = path.join(repositoryRoot, "packages", directory);
     const manifest = JSON.parse(await readFile(path.join(packageRoot, "package.json"), "utf8"));
 
