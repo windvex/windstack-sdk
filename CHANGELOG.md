@@ -10,7 +10,6 @@ Release history for the WindStack package set.
 - Added a framework-free QR connect modal (`@windstack/connect/modal`) with light/dark themes, live status, a countdown, and wallet shortcuts from the relay directory.
 - Added `@windstack/connect-relay`, a self-hostable relay with acknowledged offline mailboxes, persistence across restarts, origin binding, rate limits, and a wallet directory.
 - Added `connectVexaniumWallet()`, which uses an in-page wallet when present, restores a saved connection, or shows the QR modal, and returns a standard `VexaniumProvider`.
-- Added the `wispra` preset to `@windstack/vexanium` for the Wispra AMM on VEX EVM: contract, token and farm addresses, live pool reads and exact-input quotes with the on-chain fee math, and calldata builders for swaps, approvals and farm stake, withdraw and claim.
 
 ### 2.4.0 — 2026-09-27
 
