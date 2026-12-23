@@ -366,6 +366,47 @@ if (action.name === "evmtx") {
 
 Both `evmtx_v1` and `evmtx_v3` variants are supported.
 
+## Wispra AMM on VEX EVM
+
+`wispra` describes [Wispra](https://wispra.windcrypto.com), the constant-product AMM on VEX EVM: contract addresses, the WISP and WVEX tokens, farms and the 0.30% LP fee. The helpers return plain `{ to, data, value }` transactions for any EIP-1193 wallet, and read pools through any `request(method, params)` function.
+
+```ts
+import { quoteConstantProductMinimum } from "@windstack/core";
+import { EvmRpcClient } from "@windstack/evm";
+import {
+  encodeWispraSwapExactIn,
+  quoteWispraExactIn,
+  wispra,
+  WISPRA_NATIVE_VEX,
+} from "@windstack/vexanium";
+
+const rpc = new EvmRpcClient({ endpoints: "https://api.windcrypto.com/rpc", expectedChainId: 6736 });
+const request = (method: string, params: readonly unknown[]) => rpc.request(method, params);
+
+const quote = await quoteWispraExactIn(request, {
+  tokenIn: WISPRA_NATIVE_VEX,
+  tokenOut: wispra.tokens.WISP.address,
+  amountIn: 10n ** 18n, // 1 VEX
+});
+
+if (quote) {
+  const tx = encodeWispraSwapExactIn({
+    tokenIn: WISPRA_NATIVE_VEX,
+    tokenOut: wispra.tokens.WISP.address,
+    amountIn: 10n ** 18n,
+    amountOutMin: quoteConstantProductMinimum(quote, 50), // 0.5% slippage
+    recipient: account,
+    deadline: Math.floor(Date.now() / 1000) + 1200,
+  });
+  await provider.request({
+    method: "eth_sendTransaction",
+    params: [{ from: account, to: tx.to, data: tx.data, value: `0x${tx.value.toString(16)}` }],
+  });
+}
+```
+
+Selling an ERC-20 needs an allowance for the router first (`encodeWispraApprove`). Farm actions use `encodeWispraFarmStake`, `encodeWispraFarmWithdraw` and `encodeWispraFarmClaim` with an address from `wispra.farms`. `wispraSwapUrl(tokenIn, tokenOut)` links to the Wispra app with a pair preselected.
+
 ## Runtime
 
 Wallet connection targets browser environments with a compatible Vexanium provider. RPC, metadata, VSR, decoding, and other utility APIs can be used wherever their runtime requirements are available.

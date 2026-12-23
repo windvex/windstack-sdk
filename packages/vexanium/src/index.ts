@@ -208,3 +208,21 @@ export {
   VEXANIUM_CONNECT_RELAY,
   type VexaniumConnectProvider,
 } from "./connect.js";
+export {
+  encodeWispraApprove,
+  encodeWispraFarmClaim,
+  encodeWispraFarmStake,
+  encodeWispraFarmWithdraw,
+  encodeWispraSwapExactIn,
+  getWispraPair,
+  getWispraReserves,
+  quoteWispraExactIn,
+  wispra,
+  wispraSwapUrl,
+  WISPRA_NATIVE_VEX,
+  type WispraRequest,
+  type WispraReserves,
+  type WispraSwapInput,
+  type WispraToken,
+  type WispraTransaction,
+} from "./wispra.js";
